@@ -1,0 +1,10 @@
+---
+# Dev — accès facilité, paramètres assouplis
+ssh_port: 22
+ssh_log_level: INFO
+ssh_client_alive_interval: 600
+ssh_max_auth_tries: 5
+ssh_allowed_users:
+  - ansible
+  - devops
+  - developer

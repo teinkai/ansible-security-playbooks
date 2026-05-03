@@ -1,0 +1,88 @@
+---
+# verify.yml — Vérification standalone post-déploiement CIS Level 1
+# Aucune modification appliquée. Lance avec : ansible-playbook verify.yml
+- name: CIS Benchmark Level 1 — Verification
+  hosts: cis_targets
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Collect service facts
+      ansible.builtin.service_facts:
+
+    # ── Section 4 : auditd ─────────────────────────────────────────────────────
+    - name: Assert auditd is running
+      ansible.builtin.assert:
+        that:
+          - "'auditd.service' in ansible_facts.services"
+          - "ansible_facts.services['auditd.service']['state'] == 'running'"
+        success_msg: "OK — auditd est actif."
+        fail_msg: "ÉCHEC — auditd n'est pas en cours d'exécution."
+
+    - name: Get loaded audit rules count
+      ansible.builtin.command:
+        cmd: auditctl -l
+      changed_when: false
+      register: audit_rules
+
+    - name: Assert audit rules are loaded
+      ansible.builtin.assert:
+        that:
+          - audit_rules.stdout_lines | length > 5
+        success_msg: "OK — {{ audit_rules.stdout_lines | length }} règles d'audit chargées."
+        fail_msg: "ÉCHEC — Trop peu de règles d'audit chargées ({{ audit_rules.stdout_lines | length }})."
+
+    # ── Section 5 : contrôle d'accès ──────────────────────────────────────────
+    - name: Assert /etc/passwd permissions are 0644
+      ansible.builtin.stat:
+        path: /etc/passwd
+      register: passwd_stat
+
+    - name: Assert /etc/shadow permissions are 0000 or 0640
+      ansible.builtin.stat:
+        path: /etc/shadow
+      register: shadow_stat
+
+    - name: Verify file permissions
+      ansible.builtin.assert:
+        that:
+          - passwd_stat.stat.mode == '0644'
+          - shadow_stat.stat.mode in ['0000', '0640']
+        success_msg: "OK — Permissions /etc/passwd et /etc/shadow correctes."
+        fail_msg: >-
+          ÉCHEC — Permissions incorrectes.
+          /etc/passwd: {{ passwd_stat.stat.mode }} (attendu 0644),
+          /etc/shadow: {{ shadow_stat.stat.mode }} (attendu 0000 ou 0640).
+
+    - name: Check TMOUT is set in /etc/profile.d
+      ansible.builtin.command:
+        cmd: "grep -r 'TMOUT' /etc/profile.d/"
+      changed_when: false
+      register: tmout_check
+      failed_when: tmout_check.rc != 0
+
+    # ── Section 6 : UID 0 ─────────────────────────────────────────────────────
+    - name: Check for accounts with UID 0 besides root
+      ansible.builtin.command:
+        cmd: "awk -F: '($3 == 0) { print $1 }' /etc/passwd"
+      changed_when: false
+      register: uid_zero
+
+    - name: Assert only root has UID 0
+      ansible.builtin.assert:
+        that:
+          - uid_zero.stdout_lines | length == 1
+          - "'root' in uid_zero.stdout_lines"
+        success_msg: "OK — Seul root a l'UID 0."
+        fail_msg: "CRITIQUE — Comptes avec UID 0 détectés : {{ uid_zero.stdout }}"
+
+    # ── Résumé ─────────────────────────────────────────────────────────────────
+    - name: CIS verification summary
+      ansible.builtin.debug:
+        msg:
+          - "auditd     : OK"
+          - "audit rules: {{ audit_rules.stdout_lines | length }} règles chargées"
+          - "/etc/passwd: {{ passwd_stat.stat.mode }}"
+          - "/etc/shadow: {{ shadow_stat.stat.mode }}"
+          - "TMOUT      : configuré"
+          - "UID 0      : root uniquement"

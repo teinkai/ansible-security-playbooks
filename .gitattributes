@@ -1,0 +1,7 @@
+# Force LF line endings for all text files (Ansible runs on Linux)
+* text=auto eol=lf
+
+# Binary files — no conversion
+*.png binary
+*.jpg binary
+*.pdf binary

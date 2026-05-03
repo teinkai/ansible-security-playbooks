@@ -1,0 +1,8 @@
+---
+# Staging — configuration intermédiaire, proche prod
+cis_disable_httpd: true
+cis_disable_avahi: true
+cis_shell_timeout: 1800       # 30 minutes
+cis_password_max_days: 90
+cis_password_min_length: 14
+cis_audit_only: false

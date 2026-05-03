@@ -1,0 +1,85 @@
+---
+# ===========================================================================
+# CIS Benchmark Level 1 — Policy Variables
+# Adjust to match your environment before running
+# ===========================================================================
+
+# Execution control
+cis_audit_only: false   # true = check and report only, no changes applied
+cis_skip_tasks: []      # tags to skip, e.g. [grub, reboot]
+
+
+# --- Section 1: Filesystem ---
+cis_disable_cramfs: true
+cis_disable_freevxfs: true
+cis_disable_jffs2: true
+cis_disable_hfs: true
+cis_disable_hfsplus: true
+cis_disable_squashfs: true
+cis_disable_udf: true
+cis_disable_usb_storage: true
+
+cis_tmp_nodev: true
+cis_tmp_noexec: true
+cis_tmp_nosuid: true
+
+# --- Section 2: Services ---
+cis_disable_xinetd: true
+cis_disable_telnet: true
+cis_disable_rsh: true
+cis_disable_nis: true
+cis_disable_tftp: true
+cis_disable_cups: true
+cis_disable_avahi: true
+cis_disable_dhcpd: true
+cis_disable_named: true
+cis_disable_httpd: true      # set false if this IS a web server
+cis_disable_vsftpd: true
+cis_disable_samba: true
+cis_disable_squid: true
+cis_disable_snmpd: true
+
+# --- Section 3: Network ---
+cis_ip_forward: false
+cis_send_redirects: false
+cis_accept_source_route: false
+cis_accept_redirects: false
+cis_secure_redirects: false
+cis_log_martians: true
+cis_rp_filter: true
+cis_ignore_broadcasts: true
+cis_ignore_bogus_icmp: true
+cis_tcp_syncookies: true
+cis_ipv6_disable: false      # set true only if IPv6 is not used
+
+# --- Section 4: Logging ---
+cis_rsyslog_enabled: true
+cis_auditd_enabled: true
+cis_audit_backlog_limit: 8192
+cis_audit_max_log_file: 32
+cis_audit_max_log_file_action: keep_logs
+cis_audit_space_left_action: email
+cis_audit_admin_space_left_action: halt
+
+# --- Section 5: Access Control ---
+cis_password_min_days: 7
+cis_password_max_days: 90
+cis_password_warn_age: 14
+cis_password_inactive: 30
+
+cis_password_min_length: 14
+cis_password_retry: 3
+cis_password_dcredit: -1     # at least 1 digit
+cis_password_ucredit: -1     # at least 1 uppercase
+cis_password_ocredit: -1     # at least 1 special character
+cis_password_lcredit: -1     # at least 1 lowercase
+
+cis_lockout_attempts: 5
+cis_lockout_unlock_time: 900  # 15 minutes in seconds
+
+cis_shell_timeout: 900        # TMOUT — auto-logout after 15 min inactivity
+
+# --- Section 6: System ---
+cis_permissions_grub: "0600"
+cis_single_user_auth: true
+cis_motd_enabled: true

@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  role_name: cis_level1
+  author: noussairfennani
+  description: CIS Benchmark Level 1 hardening for RHEL/CentOS 8/9
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+  galaxy_tags:
+    - security
+    - cis
+    - hardening
+    - compliance
+    - rhel
+
+dependencies: []

@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  role_name: firewall
+  author: noussairfennani
+  description: Data-driven firewalld management on RHEL/CentOS
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+  galaxy_tags:
+    - security
+    - firewall
+    - firewalld
+    - rhel
+
+dependencies: []

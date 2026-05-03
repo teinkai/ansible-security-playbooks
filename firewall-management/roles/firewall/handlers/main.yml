@@ -1,0 +1,10 @@
+---
+- name: reload firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: reloaded
+
+- name: restart firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: restarted

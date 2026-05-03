@@ -1,0 +1,83 @@
+# CIS Audit Rules — Managed by Ansible
+# /etc/audit/rules.d/cis.rules
+
+# Delete all existing rules
+-D
+
+# Set buffer size
+-b {{ cis_audit_backlog_limit }}
+
+# Failure mode: 1=printk, 2=panic
+-f 1
+
+# ─── Time Changes ──────────────────────────────────────────────────────────────
+-a always,exit -F arch=b64 -S adjtimex -S settimeofday -k time-change
+-a always,exit -F arch=b32 -S adjtimex -S settimeofday -S stime -k time-change
+-a always,exit -F arch=b64 -S clock_settime -k time-change
+-w /etc/localtime -p wa -k time-change
+
+# ─── User and Group Modifications ──────────────────────────────────────────────
+-w /etc/group    -p wa -k identity
+-w /etc/passwd   -p wa -k identity
+-w /etc/gshadow  -p wa -k identity
+-w /etc/shadow   -p wa -k identity
+-w /etc/security/opasswd -p wa -k identity
+
+# ─── Network Environment Changes ───────────────────────────────────────────────
+-a always,exit -F arch=b64 -S sethostname -S setdomainname -k system-locale
+-a always,exit -F arch=b32 -S sethostname -S setdomainname -k system-locale
+
+# ─── Logins and Logouts ────────────────────────────────────────────────────────
+-w /var/log/faillog  -p wa -k logins
+-w /var/log/lastlog  -p wa -k logins
+-w /var/run/faillock -p wa -k logins
+
+# ─── Process and Session Initiation ────────────────────────────────────────────
+-w /var/run/utmp -p wa -k session
+-w /var/log/wtmp -p wa -k logins
+-w /var/log/btmp -p wa -k logins
+
+# ─── Discretionary Access Control ─────────────────────────────────────────────
+-a always,exit -F arch=b64 -S chmod -S fchmod -S fchmodat -F auid>=1000 -F auid!=4294967295 -k perm_mod
+-a always,exit -F arch=b64 -S chown -S fchown -S fchownat -S lchown -F auid>=1000 -F auid!=4294967295 -k perm_mod
+
+# ─── Privileged Commands ───────────────────────────────────────────────────────
+-a always,exit -F path=/usr/bin/sudo   -F perm=x -F auid>=1000 -F auid!=4294967295 -k privileged
+-a always,exit -F path=/usr/bin/su     -F perm=x -F auid>=1000 -F auid!=4294967295 -k privileged
+-a always,exit -F path=/usr/bin/newgrp -F perm=x -F auid>=1000 -F auid!=4294967295 -k privileged
+
+# ─── Sudo Configuration ────────────────────────────────────────────────────────
+-w /etc/sudoers   -p wa -k scope
+-w /etc/sudoers.d -p wa -k scope
+
+# ─── File Deletion ─────────────────────────────────────────────────────────────
+-a always,exit -F arch=b64 -S unlink -S unlinkat -S rename -S renameat -F auid>=1000 -F auid!=4294967295 -k delete
+
+# ─── Kernel Module Loading ─────────────────────────────────────────────────────
+-w /sbin/insmod  -p x -k modules
+-w /sbin/rmmod   -p x -k modules
+-w /sbin/modprobe -p x -k modules
+-a always,exit -F arch=b64 -S init_module -S delete_module -k modules
+
+# ─── SSH Key Changes ───────────────────────────────────────────────────────────
+-w /etc/ssh/sshd_config -p wa -k sshd
+
+# ─── Cron Modifications ────────────────────────────────────────────────────────
+-w /etc/crontab        -p wa -k cron
+-w /etc/cron.hourly    -p wa -k cron
+-w /etc/cron.daily     -p wa -k cron
+-w /etc/cron.weekly    -p wa -k cron
+-w /etc/cron.monthly   -p wa -k cron
+-w /etc/cron.d         -p wa -k cron
+-w /var/spool/cron     -p wa -k cron
+
+# ─── Network Configuration Changes ─────────────────────────────────────────────
+-a always,exit -F arch=b64 -S sethostname -S setdomainname -k network-change
+-w /etc/hosts          -p wa -k network-change
+-w /etc/sysconfig/network -p wa -k network-change
+
+# ─── Firewall Configuration ────────────────────────────────────────────────────
+-w /etc/firewalld      -p wa -k firewall
+
+# ─── Immutable (must be last line) ─────────────────────────────────────────────
+-e 2

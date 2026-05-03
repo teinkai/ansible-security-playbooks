@@ -1,0 +1,10 @@
+---
+# Staging — proche prod, log activé pour valider les règles
+firewall_log_denied: "unicast"
+firewall_allowed_ports:
+  - port: "8080/tcp"
+    zone: public
+    state: enabled
+  - port: "8443/tcp"
+    zone: public
+    state: enabled

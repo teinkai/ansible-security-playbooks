@@ -1,0 +1,57 @@
+---
+# Default firewall zone applied to new connections
+firewall_default_zone: public
+
+# Services to allow globally (firewalld knows their port numbers)
+firewall_allowed_services:
+  - service: ssh
+    zone: public
+    state: enabled
+  - service: http
+    zone: public
+    state: enabled
+  - service: https
+    zone: public
+    state: enabled
+
+# Services to explicitly remove/deny
+firewall_denied_services:
+  - service: telnet
+    zone: public
+    state: disabled
+  - service: ftp
+    zone: public
+    state: disabled
+
+# Custom TCP/UDP ports not covered by named services
+firewall_allowed_ports:
+  - port: "8080/tcp"
+    zone: public
+    state: enabled
+  - port: "8443/tcp"
+    zone: public
+    state: enabled
+
+# Rich rules — source IP-based restrictions
+firewall_rich_rules:
+  - rule: 'rule family="ipv4" source address="192.168.1.0/24" service name="http" accept'
+    zone: public
+    state: enabled
+  - rule: 'rule family="ipv4" source address="10.0.0.5" port port="5432" protocol="tcp" accept'
+    zone: internal
+    state: enabled
+
+# Zone to interface mapping
+firewall_zone_interfaces:
+  - zone: public
+    interface: eth0
+  - zone: internal
+    interface: eth1
+
+# Masquerading (NAT) configuration
+firewall_masquerade:
+  - zone: external
+    state: enabled
+
+# Log denied packets: "all", "unicast", "broadcast", "multicast", "off"
+firewall_log_denied: "all"

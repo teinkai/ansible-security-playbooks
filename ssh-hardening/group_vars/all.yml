@@ -1,0 +1,57 @@
+---
+# SSH Port — change from default 22 to reduce automated scans
+ssh_port: 2222
+
+# Maximum authentication attempts before locking the connection
+ssh_max_auth_tries: 3
+
+# Idle timeout: disconnect after 5 minutes of inactivity
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 2
+
+# Seconds before disconnecting unauthenticated sessions
+ssh_login_grace_time: 30
+
+# Root login policy: 'no' = disallow all root logins (use sudo instead)
+ssh_permit_root_login: "no"
+
+# Disable password authentication — only SSH keys allowed
+ssh_password_authentication: "no"
+
+# Disable challenge-response (PAM keyboard-interactive)
+ssh_challenge_response: "no"
+
+# Disable empty passwords
+ssh_permit_empty_passwords: "no"
+
+# Allowed users — restrict who can SSH in
+ssh_allowed_users:
+  - ansible
+  - devops
+
+# Protocol version — always 2
+ssh_protocol: 2
+
+# Warning banner path on the remote server
+ssh_banner_path: /etc/ssh/banner
+
+# X11 forwarding — no on servers
+ssh_x11_forwarding: "no"
+
+# Disable agent forwarding (prevent SSH agent hijacking)
+ssh_allow_agent_forwarding: "no"
+
+# Disable TCP forwarding
+ssh_allow_tcp_forwarding: "no"
+
+# Log level for audit trail
+ssh_log_level: "VERBOSE"
+
+# Ciphers — only strong modern algorithms
+ssh_ciphers: "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com"
+
+# MACs — only SHA2 family
+ssh_macs: "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com"
+
+# KEX algorithms — only modern Diffie-Hellman
+ssh_kex_algorithms: "curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group14-sha256"

@@ -1,0 +1,10 @@
+---
+firewall_default_zone: public
+firewall_log_denied: "off"
+firewall_allowed_services: []
+firewall_denied_services: []
+firewall_allowed_ports: []
+firewall_allowed_ports_extra: []
+firewall_rich_rules: []
+firewall_zone_interfaces: []
+firewall_masquerade: []

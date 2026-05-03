@@ -1,0 +1,113 @@
+---
+# CIS 5.1 — cron access control
+- name: "CIS 5.1.1 | Ensure crond is enabled and running"
+  ansible.builtin.service:
+    name: crond
+    state: started
+    enabled: true
+  tags: [cis, access, cron]
+
+- name: "CIS 5.1.x | Set strict permissions on cron directories"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: '0600'
+  loop:
+    - /etc/crontab
+    - /etc/cron.hourly
+    - /etc/cron.daily
+    - /etc/cron.weekly
+    - /etc/cron.monthly
+    - /etc/cron.d
+  loop_control:
+    label: "{{ item }}"
+  tags: [cis, access, cron]
+
+# CIS 5.2 — PAM password quality
+- name: "CIS 5.2 | Install libpwquality"
+  ansible.builtin.dnf:
+    name: libpwquality
+    state: present
+  tags: [cis, access, password]
+
+- name: "CIS 5.2 | Configure password quality policy"
+  ansible.builtin.template:
+    src: pwquality.conf.j2
+    dest: /etc/security/pwquality.conf
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [cis, access, password]
+
+# CIS 5.3 — Account lockout via faillock
+- name: "CIS 5.3 | Configure account lockout policy (faillock)"
+  ansible.builtin.lineinfile:
+    path: /etc/security/faillock.conf
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    create: true
+    mode: '0644'
+  loop:
+    - { regexp: '^deny\s*=',        line: "deny = {{ cis_lockout_attempts }}" }
+    - { regexp: '^unlock_time\s*=', line: "unlock_time = {{ cis_lockout_unlock_time }}" }
+  loop_control:
+    label: "{{ item.line }}"
+  tags: [cis, access, lockout]
+
+# CIS 5.4 — Password aging
+- name: "CIS 5.4.1 | Set password aging parameters in /etc/login.defs"
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    backup: true
+  loop:
+    - { regexp: '^PASS_MAX_DAYS', line: "PASS_MAX_DAYS {{ cis_password_max_days }}" }
+    - { regexp: '^PASS_MIN_DAYS', line: "PASS_MIN_DAYS {{ cis_password_min_days }}" }
+    - { regexp: '^PASS_WARN_AGE', line: "PASS_WARN_AGE {{ cis_password_warn_age }}" }
+  loop_control:
+    label: "{{ item.line }}"
+  tags: [cis, access, password, aging]
+
+# CIS 5.4.4 — Default umask
+- name: "CIS 5.4.4 | Set default umask to 027 in shell profiles"
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^umask\s'
+    line: "umask 027"
+    backup: true
+  loop:
+    - /etc/bashrc
+    - /etc/profile
+  loop_control:
+    label: "{{ item }}"
+  tags: [cis, access, umask]
+
+# CIS 5.4.5 — Shell idle timeout
+- name: "CIS 5.4.5 | Set shell idle timeout (TMOUT)"
+  ansible.builtin.copy:
+    dest: /etc/profile.d/cis_timeout.sh
+    content: "readonly TMOUT={{ cis_shell_timeout }}\nexport TMOUT\n"
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [cis, access, timeout]
+
+# CIS 5.5 — su restriction to wheel group
+- name: "CIS 5.5 | Restrict su command to wheel group only"
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/su
+    regexp: '^#?auth\s+required\s+pam_wheel'
+    line: "auth required pam_wheel.so use_uid"
+  tags: [cis, access, su]
+
+# CIS 5.6 — Root access restrictions
+- name: "CIS 5.6 | Restrict root login to console only via /etc/securetty"
+  ansible.builtin.copy:
+    dest: /etc/securetty
+    content: "# CIS: root login restricted to physical console\nconsole\n"
+    owner: root
+    group: root
+    mode: '0600'
+  tags: [cis, access, root]

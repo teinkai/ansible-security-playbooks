@@ -1,0 +1,46 @@
+---
+- name: Firewall Management — Configure firewalld on all servers
+  hosts: all
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Assert RHEL/CentOS family
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['os_family'] == "RedHat"
+        fail_msg: "firewalld management targets RHEL/CentOS only."
+      tags: [always]
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+      tags: [always]
+
+  roles:
+    - role: firewall
+      tags: [firewall]
+
+  tasks:
+    - name: Flush handlers before verification
+      ansible.builtin.meta: flush_handlers
+
+  post_tasks:
+    - name: Verify firewalld is running
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['firewalld.service']['state'] == 'running'
+        success_msg: "firewalld is active and configured."
+        fail_msg: "firewalld is NOT running — investigate!"
+      tags: [verify]
+
+    - name: Display active firewall zones summary
+      ansible.builtin.command:
+        cmd: firewall-cmd --list-all-zones
+      changed_when: false
+      register: zones_summary
+      tags: [verify]
+
+    - name: Show firewall configuration
+      ansible.builtin.debug:
+        msg: "{{ zones_summary.stdout_lines }}"
+      tags: [verify]

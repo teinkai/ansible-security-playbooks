@@ -1,0 +1,26 @@
+---
+- name: Configure allowed services in firewall zones
+  ansible.posix.firewalld:
+    service: "{{ item.service }}"
+    zone: "{{ item.zone }}"
+    permanent: true
+    state: "{{ item.state }}"
+    immediate: true
+  loop: "{{ firewall_allowed_services }}"
+  loop_control:
+    label: "{{ item.service }}@{{ item.zone }} [{{ item.state }}]"
+  notify: reload firewalld
+  tags: [firewall, services]
+
+- name: Remove denied services from firewall zones
+  ansible.posix.firewalld:
+    service: "{{ item.service }}"
+    zone: "{{ item.zone }}"
+    permanent: true
+    state: "{{ item.state }}"
+    immediate: true
+  loop: "{{ firewall_denied_services }}"
+  loop_control:
+    label: "{{ item.service }}@{{ item.zone }} [{{ item.state }}]"
+  notify: reload firewalld
+  tags: [firewall, services]

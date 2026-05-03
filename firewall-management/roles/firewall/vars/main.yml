@@ -1,0 +1,4 @@
+---
+# Internal role constants
+_firewalld_package: firewalld
+_firewalld_service: firewalld

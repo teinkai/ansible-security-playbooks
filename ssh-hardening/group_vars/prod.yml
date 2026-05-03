@@ -1,0 +1,10 @@
+---
+# Production — paramètres les plus stricts
+ssh_port: 2222
+ssh_log_level: VERBOSE
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 2
+ssh_max_auth_tries: 2
+ssh_login_grace_time: 20
+ssh_allowed_users:
+  - ansible

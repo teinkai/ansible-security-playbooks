@@ -1,0 +1,68 @@
+---
+# CIS 6.1 — File permissions on critical system files
+- name: "CIS 6.1.x | Ensure correct permissions on critical system files"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop: "{{ _cis_sensitive_files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  tags: [cis, system, permissions]
+
+- name: "CIS 6.1.x | Ensure correct permissions on system file backups"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: '0600'
+  loop: "{{ _cis_backup_files }}"
+  loop_control:
+    label: "{{ item }}"
+  ignore_errors: true
+  tags: [cis, system, permissions]
+
+# CIS 6.2 — User accounts integrity
+- name: "CIS 6.2.1 | Remove legacy '+' entries from passwd/shadow/group"
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^\+'
+    state: absent
+    backup: true
+  loop:
+    - /etc/passwd
+    - /etc/shadow
+    - /etc/group
+  loop_control:
+    label: "{{ item }}"
+  tags: [cis, system, accounts]
+
+- name: "CIS 6.2.x | Check for accounts with UID 0 besides root"
+  ansible.builtin.command:
+    cmd: "awk -F: '($3 == 0) { print $1 }' /etc/passwd"
+  register: uid_zero_accounts
+  changed_when: false
+  tags: [cis, system, accounts]
+
+- name: "CIS 6.2.x | Assert only root has UID 0"
+  ansible.builtin.assert:
+    that:
+      - uid_zero_accounts.stdout_lines | length == 1
+      - "'root' in uid_zero_accounts.stdout_lines"
+    fail_msg: "CRITICAL: Multiple UID 0 accounts detected: {{ uid_zero_accounts.stdout }}"
+    success_msg: "OK: Only root has UID 0."
+  tags: [cis, system, accounts]
+
+- name: "CIS 6.2.x | Scan for world-writable files"
+  ansible.builtin.command:
+    cmd: "find / -xdev -mount -type f -perm -0002 -not -path '/proc/*' -not -path '/sys/*' -not -path '/run/*'"
+  register: world_writable_files
+  changed_when: false
+  tags: [cis, system, permissions]
+
+- name: "CIS 6.2.x | Report world-writable files if found"
+  ansible.builtin.debug:
+    msg: "World-writable files found (review manually): {{ world_writable_files.stdout_lines }}"
+  when: world_writable_files.stdout_lines | length > 0
+  tags: [cis, system, permissions]

@@ -1,0 +1,8 @@
+---
+# Dev — checks CIS assouplis pour ne pas bloquer le développement
+cis_disable_httpd: false      # Serveurs web actifs en dev
+cis_disable_avahi: false      # mDNS utile pour la découverte en dev
+cis_shell_timeout: 3600       # Timeout d'une heure en dev
+cis_password_max_days: 365
+cis_password_min_length: 12
+cis_audit_only: false

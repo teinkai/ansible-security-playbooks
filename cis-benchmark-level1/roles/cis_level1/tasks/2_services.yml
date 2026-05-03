@@ -1,0 +1,41 @@
+---
+# CIS 2.1.1 — Remove xinetd
+- name: "CIS 2.1.1 | Ensure xinetd is not installed"
+  ansible.builtin.dnf:
+    name: xinetd
+    state: absent
+  tags: [cis, services, xinetd]
+
+# CIS 2.2.x — Remove insecure legacy packages
+- name: "CIS 2.2.x | Remove insecure legacy packages"
+  ansible.builtin.dnf:
+    name:
+      - telnet
+      - telnet-server
+      - rsh
+      - rsh-server
+      - ypserv
+      - tftp
+      - tftp-server
+    state: absent
+  tags: [cis, services, packages]
+
+# CIS 2.2.x — Stop and disable unnecessary services
+- name: "CIS 2.2.x | Stop and disable unnecessary services"
+  ansible.builtin.service:
+    name: "{{ item.name }}"
+    state: stopped
+    enabled: false
+  loop:
+    - { name: avahi-daemon, condition: "{{ cis_disable_avahi }}" }
+    - { name: cups,         condition: "{{ cis_disable_cups }}" }
+    - { name: dhcpd,        condition: "{{ cis_disable_dhcpd }}" }
+    - { name: named,        condition: "{{ cis_disable_named }}" }
+    - { name: httpd,        condition: "{{ cis_disable_httpd }}" }
+    - { name: vsftpd,       condition: "{{ cis_disable_vsftpd }}" }
+    - { name: smb,          condition: "{{ cis_disable_samba }}" }
+    - { name: squid,        condition: "{{ cis_disable_squid }}" }
+    - { name: snmpd,        condition: "{{ cis_disable_snmpd }}" }
+  when: item.condition | bool
+  ignore_errors: true
+  tags: [cis, services]

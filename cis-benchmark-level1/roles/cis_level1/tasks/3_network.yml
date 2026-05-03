@@ -1,0 +1,137 @@
+---
+- name: "CIS 3.1.1 | Disable IP forwarding"
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "{{ '1' if cis_ip_forward else '0' }}"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.1.2 | Disable packet redirect sending (all)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.send_redirects
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.1.2 | Disable packet redirect sending (default)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.default.send_redirects
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.1 | Disable source routing (all)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.accept_source_route
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.1 | Disable source routing (default)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.default.accept_source_route
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.2 | Disable ICMP redirect acceptance (all)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.accept_redirects
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.2 | Disable ICMP redirect acceptance (default)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.default.accept_redirects
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.3 | Disable secure ICMP redirects (all)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.secure_redirects
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.4 | Enable logging of suspicious packets (martians)"
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.log_martians
+    value: "1"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.5 | Enable reverse path filtering"
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "1"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  loop:
+    - net.ipv4.conf.all.rp_filter
+    - net.ipv4.conf.default.rp_filter
+  loop_control:
+    label: "{{ item }}"
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.6 | Ignore broadcast ICMP requests"
+  ansible.posix.sysctl:
+    name: net.ipv4.icmp_echo_ignore_broadcasts
+    value: "1"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.7 | Ignore bogus ICMP error responses"
+  ansible.posix.sysctl:
+    name: net.ipv4.icmp_ignore_bogus_error_responses
+    value: "1"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.2.8 | Enable TCP SYN cookies (SYN flood protection)"
+  ansible.posix.sysctl:
+    name: net.ipv4.tcp_syncookies
+    value: "1"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  tags: [cis, network, sysctl]
+
+- name: "CIS 3.3.x | Disable IPv6 router advertisements"
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "0"
+    state: present
+    sysctl_file: "{{ _cis_sysctl_file }}"
+    reload: true
+  loop:
+    - net.ipv6.conf.all.accept_ra
+    - net.ipv6.conf.default.accept_ra
+  loop_control:
+    label: "{{ item }}"
+  when: cis_ipv6_disable | bool
+  tags: [cis, network, ipv6, sysctl]

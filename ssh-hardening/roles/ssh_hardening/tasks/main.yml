@@ -1,0 +1,134 @@
+---
+- name: Validate SSH role variables
+  ansible.builtin.import_tasks: assert_vars.yml
+
+- name: Ensure openssh-server package is installed
+  ansible.builtin.dnf:
+    name: openssh-server
+    state: present
+  tags: [ssh, packages]
+
+- name: Deploy SSH warning banner
+  ansible.builtin.copy:
+    src: sshd_banner.txt
+    dest: "{{ ssh_banner_path }}"
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [ssh, banner]
+
+- name: Backup current sshd_config before modification
+  ansible.builtin.copy:
+    src: /etc/ssh/sshd_config
+    dest: "/etc/ssh/sshd_config.bak.{{ ansible_date_time.date }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: '0600'
+  tags: [ssh, config, backup]
+
+- name: Deploy hardened sshd_config from template
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: reload sshd
+  tags: [ssh, config]
+
+- name: Ensure sshd service is enabled and running
+  ansible.builtin.service:
+    name: sshd
+    state: started
+    enabled: true
+  tags: [ssh, service]
+
+- name: Allow new SSH port through firewalld
+  ansible.posix.firewalld:
+    port: "{{ ssh_port }}/tcp"
+    permanent: true
+    state: enabled
+    immediate: true
+  when: ansible_facts.services['firewalld.service'] is defined
+  tags: [ssh, firewall]
+
+- name: Remove default SSH service from firewalld when custom port used
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    state: disabled
+    immediate: true
+  when:
+    - ansible_facts.services['firewalld.service'] is defined
+    - ssh_port != 22
+  tags: [ssh, firewall]
+
+- name: Allow custom SSH port in SELinux
+  community.general.seport:
+    ports: "{{ ssh_port }}"
+    proto: tcp
+    setype: ssh_port_t
+    state: present
+  when: ssh_port != 22
+  tags: [ssh, selinux]
+
+- name: Ensure /etc/ssh directory has correct permissions
+  ansible.builtin.file:
+    path: "{{ _ssh_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags: [ssh, permissions]
+
+- name: Ensure SSH private host keys are root-only readable
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: '0600'
+  loop: "{{ _ssh_host_keys }}"
+  loop_control:
+    label: "{{ item }}"
+  tags: [ssh, permissions]
+
+- name: Remove DSA host key if present (weak algorithm)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ _ssh_weak_keys }}"
+  loop_control:
+    label: "{{ item }}"
+  notify: reload sshd
+  tags: [ssh, crypto]
+
+- name: Verify sshd configuration syntax
+  ansible.builtin.command:
+    cmd: /usr/sbin/sshd -t
+  changed_when: false
+  register: sshd_syntax_check
+  failed_when: sshd_syntax_check.rc != 0
+  tags: [ssh, verify]
+
+- name: Wait for SSH to listen on configured port
+  ansible.builtin.wait_for:
+    port: "{{ ssh_port }}"
+    host: "{{ ansible_host | default(inventory_hostname) }}"
+    delay: 2
+    timeout: 30
+  delegate_to: localhost
+  tags: [ssh, verify]
+
+- name: Check SSH port is listening
+  ansible.builtin.command:
+    cmd: "ss -tlnp | grep ':{{ ssh_port }}'"
+  changed_when: false
+  register: ssh_port_check
+  tags: [ssh, verify]
+
+- name: Display SSH port binding status
+  ansible.builtin.debug:
+    msg: "SSH port {{ ssh_port }} binding: {{ ssh_port_check.stdout_lines }}"
+  tags: [ssh, verify]

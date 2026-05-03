@@ -1,0 +1,27 @@
+---
+- name: Assign interfaces to firewall zones
+  ansible.posix.firewalld:
+    zone: "{{ item.zone }}"
+    interface: "{{ item.interface }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ firewall_zone_interfaces }}"
+  loop_control:
+    label: "{{ item.interface }} → {{ item.zone }}"
+  notify: reload firewalld
+  tags: [firewall, zones]
+
+- name: Configure masquerading (NAT) on zones
+  ansible.posix.firewalld:
+    zone: "{{ item.zone }}"
+    masquerade: "{{ item.state == 'enabled' }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ firewall_masquerade }}"
+  loop_control:
+    label: "{{ item.zone }} masquerade={{ item.state }}"
+  when: firewall_masquerade is defined and firewall_masquerade | length > 0
+  notify: reload firewalld
+  tags: [firewall, zones, nat]

@@ -1,0 +1,47 @@
+---
+- name: CIS Benchmark Level 1 — RHEL/CentOS Hardening
+  hosts: cis_targets
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Assert target is RHEL/CentOS 8+
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['os_family'] == "RedHat"
+          - ansible_facts['distribution_major_version'] | int >= 8
+        fail_msg: "This playbook targets RHEL/CentOS 8+ only."
+      tags: [always]
+
+    - name: Create timestamped backup directory
+      ansible.builtin.file:
+        path: "/root/cis_backup_{{ ansible_date_time.date }}"
+        state: directory
+        mode: '0700'
+      tags: [always]
+
+  roles:
+    - role: cis_level1
+      tags: [cis]
+
+  post_tasks:
+    - name: Log CIS application timestamp
+      ansible.builtin.lineinfile:
+        path: /root/cis_audit.log
+        line: "CIS Level 1 applied on {{ ansible_date_time.iso8601 }} by Ansible"
+        create: true
+        mode: '0600'
+      tags: [verify]
+
+    - name: Verify auditd is running
+      ansible.builtin.service_facts:
+      tags: [verify]
+
+    - name: Assert auditd is active
+      ansible.builtin.assert:
+        that:
+          - "'auditd.service' in ansible_facts.services"
+          - "ansible_facts.services['auditd.service']['state'] == 'running'"
+        success_msg: "CIS Level 1 hardening complete — auditd is running."
+        fail_msg: "WARNING: auditd is not running!"
+      tags: [verify]

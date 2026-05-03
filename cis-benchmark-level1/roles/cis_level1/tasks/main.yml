@@ -1,0 +1,27 @@
+---
+- name: Validate CIS role variables
+  ansible.builtin.import_tasks: assert_vars.yml
+
+- name: "CIS Level 1 — Section 1: Filesystem Configuration"
+  ansible.builtin.import_tasks: 1_filesystem.yml
+  tags: [cis, filesystem]
+
+- name: "CIS Level 1 — Section 2: Services"
+  ansible.builtin.import_tasks: 2_services.yml
+  tags: [cis, services]
+
+- name: "CIS Level 1 — Section 3: Network Parameters"
+  ansible.builtin.import_tasks: 3_network.yml
+  tags: [cis, network]
+
+- name: "CIS Level 1 — Section 4: Logging and Auditing"
+  ansible.builtin.import_tasks: 4_logging.yml
+  tags: [cis, logging]
+
+- name: "CIS Level 1 — Section 5: Access Control"
+  ansible.builtin.import_tasks: 5_access_control.yml
+  tags: [cis, access]
+
+- name: "CIS Level 1 — Section 6: System Maintenance"
+  ansible.builtin.import_tasks: 6_system.yml
+  tags: [cis, system]

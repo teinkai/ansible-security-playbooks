@@ -1,0 +1,15 @@
+# Managed by Ansible — CIS Level 1 Password Policy
+# /etc/security/pwquality.conf
+
+minlen       = {{ cis_password_min_length }}
+dcredit      = {{ cis_password_dcredit }}
+ucredit      = {{ cis_password_ucredit }}
+ocredit      = {{ cis_password_ocredit }}
+lcredit      = {{ cis_password_lcredit }}
+retry        = {{ cis_password_retry }}
+minclass     = 3
+maxrepeat    = 3
+maxsequence  = 3
+usercheck    = 1
+gecoscheck   = 1
+dictcheck    = 1

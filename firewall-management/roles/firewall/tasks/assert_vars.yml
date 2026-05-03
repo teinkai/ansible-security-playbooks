@@ -1,0 +1,13 @@
+---
+- name: Validate required firewall role variables
+  ansible.builtin.assert:
+    that:
+      - firewall_default_zone is defined
+      - firewall_default_zone in ['block', 'dmz', 'drop', 'external', 'home', 'internal', 'public', 'trusted', 'work']
+      - firewall_log_denied is defined
+      - firewall_log_denied in ['all', 'unicast', 'broadcast', 'multicast', 'off']
+    fail_msg: >-
+      Firewall role variable validation failed.
+      Required: firewall_default_zone (valid zone name) and firewall_log_denied
+      (all/unicast/broadcast/multicast/off). Check group_vars/all.yml.
+  tags: [always]

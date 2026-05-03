@@ -1,0 +1,62 @@
+---
+# verify.yml — Vérification standalone post-déploiement SSH
+# Aucune modification appliquée. Lance avec : ansible-playbook verify.yml
+- name: SSH Hardening — Verification
+  hosts: hardened_servers
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Collect service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert sshd is running
+      ansible.builtin.assert:
+        that:
+          - "'sshd.service' in ansible_facts.services"
+          - "ansible_facts.services['sshd.service']['state'] == 'running'"
+          - "ansible_facts.services['sshd.service']['status'] == 'enabled'"
+        success_msg: "OK — sshd est actif et activé au démarrage."
+        fail_msg: "ÉCHEC — sshd n'est pas en cours d'exécution."
+
+    - name: Assert sshd is listening on configured port
+      ansible.builtin.command:
+        cmd: "ss -tlnp | grep ':{{ ssh_port }}'"
+      changed_when: false
+      register: port_check
+      failed_when: port_check.rc != 0
+
+    - name: Validate sshd_config syntax
+      ansible.builtin.command:
+        cmd: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Assert PasswordAuthentication is disabled
+      ansible.builtin.command:
+        cmd: "grep -E '^PasswordAuthentication no' /etc/ssh/sshd_config"
+      changed_when: false
+      register: pw_check
+      failed_when: pw_check.rc != 0
+
+    - name: Assert PermitRootLogin is disabled
+      ansible.builtin.command:
+        cmd: "grep -E '^PermitRootLogin no' /etc/ssh/sshd_config"
+      changed_when: false
+      register: root_check
+      failed_when: root_check.rc != 0
+
+    - name: Assert sshd_config permissions are 0600
+      ansible.builtin.stat:
+        path: /etc/ssh/sshd_config
+      register: sshd_stat
+
+    - name: Assert correct file permissions on sshd_config
+      ansible.builtin.assert:
+        that:
+          - sshd_stat.stat.mode == '0600'
+        success_msg: "OK — /etc/ssh/sshd_config est protégé (0600)."
+        fail_msg: "ÉCHEC — /etc/ssh/sshd_config a des permissions incorrectes : {{ sshd_stat.stat.mode }}"
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg: "Vérification SSH terminée — port {{ ssh_port }}, authentification par clé uniquement."

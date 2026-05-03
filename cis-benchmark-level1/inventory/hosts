@@ -1,0 +1,29 @@
+# =============================================================================
+# CIS Benchmark Level 1 — Inventory
+# Adapter ansible_host aux vraies IPs avant déploiement
+# =============================================================================
+
+# ── Development ───────────────────────────────────────────────────────────────
+[dev]
+dev-srv-01  ansible_host=10.0.1.10
+dev-srv-02  ansible_host=10.0.1.11
+
+# ── Staging ───────────────────────────────────────────────────────────────────
+[staging]
+stg-srv-01  ansible_host=10.0.2.10
+
+# ── Production ────────────────────────────────────────────────────────────────
+[prod]
+prod-srv-01 ansible_host=10.0.3.10
+prod-srv-02 ansible_host=10.0.3.11
+prod-srv-03 ansible_host=10.0.3.12
+
+# ── Aggregate — cible de site.yml ─────────────────────────────────────────────
+[cis_targets:children]
+dev
+staging
+prod
+
+[all:vars]
+ansible_user=ansible
+ansible_python_interpreter=/usr/bin/python3

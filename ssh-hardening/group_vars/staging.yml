@@ -1,0 +1,9 @@
+---
+# Staging — proche de la prod, port custom activé
+ssh_port: 2222
+ssh_log_level: VERBOSE
+ssh_client_alive_interval: 300
+ssh_max_auth_tries: 3
+ssh_allowed_users:
+  - ansible
+  - devops

@@ -1,0 +1,13 @@
+---
+- name: Configure allowed custom ports
+  ansible.posix.firewalld:
+    port: "{{ item.port }}"
+    zone: "{{ item.zone }}"
+    permanent: true
+    state: "{{ item.state }}"
+    immediate: true
+  loop: "{{ firewall_allowed_ports + (firewall_allowed_ports_extra | default([])) }}"
+  loop_control:
+    label: "{{ item.port }}@{{ item.zone }} [{{ item.state }}]"
+  notify: reload firewalld
+  tags: [firewall, ports]

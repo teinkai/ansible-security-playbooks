@@ -1,0 +1,13 @@
+---
+# Internal role constants — not meant to be overridden by users
+_ssh_config_path: /etc/ssh/sshd_config
+_ssh_dir: /etc/ssh
+
+_ssh_host_keys:
+  - /etc/ssh/ssh_host_rsa_key
+  - /etc/ssh/ssh_host_ecdsa_key
+  - /etc/ssh/ssh_host_ed25519_key
+
+_ssh_weak_keys:
+  - /etc/ssh/ssh_host_dsa_key
+  - /etc/ssh/ssh_host_dsa_key.pub

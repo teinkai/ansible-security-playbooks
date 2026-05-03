@@ -1,0 +1,56 @@
+# =============================================================================
+# Firewall Management — Inventory
+# Adapter ansible_host aux vraies IPs avant déploiement
+# =============================================================================
+
+# ── Development ───────────────────────────────────────────────────────────────
+[dev_webservers]
+dev-web-01  ansible_host=10.0.1.20
+dev-web-02  ansible_host=10.0.1.21
+
+[dev_dbservers]
+dev-db-01   ansible_host=10.0.1.30
+
+# ── Staging ───────────────────────────────────────────────────────────────────
+[stg_webservers]
+stg-web-01  ansible_host=10.0.2.20
+
+[stg_dbservers]
+stg-db-01   ansible_host=10.0.2.30
+
+# ── Production ────────────────────────────────────────────────────────────────
+[prod_webservers]
+prod-web-01 ansible_host=10.0.3.20
+prod-web-02 ansible_host=10.0.3.21
+prod-web-03 ansible_host=10.0.3.22
+
+[prod_dbservers]
+prod-db-01  ansible_host=10.0.3.30
+prod-db-02  ansible_host=10.0.3.31
+
+# ── Aggregates ────────────────────────────────────────────────────────────────
+[webservers:children]
+dev_webservers
+stg_webservers
+prod_webservers
+
+[dbservers:children]
+dev_dbservers
+stg_dbservers
+prod_dbservers
+
+[dev:children]
+dev_webservers
+dev_dbservers
+
+[staging:children]
+stg_webservers
+stg_dbservers
+
+[prod:children]
+prod_webservers
+prod_dbservers
+
+[all:vars]
+ansible_user=ansible
+ansible_python_interpreter=/usr/bin/python3

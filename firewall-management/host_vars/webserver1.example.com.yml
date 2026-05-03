@@ -1,0 +1,9 @@
+---
+# Per-host extra ports — merged with firewall_allowed_ports from group_vars
+firewall_allowed_ports_extra:
+  - port: "3000/tcp"
+    zone: public
+    state: enabled
+  - port: "9090/tcp"
+    zone: public
+    state: enabled

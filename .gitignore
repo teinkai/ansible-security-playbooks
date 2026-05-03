@@ -1,0 +1,35 @@
+# Ansible logs and retry files
+*.log
+*.retry
+
+# Vault and secrets
+.vault_pass
+vault_pass.txt
+*.vault
+secrets/
+group_vars/*/vault.yml
+host_vars/*/vault.yml
+
+# SSH private keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Molecule test artifacts
+molecule/*/molecule.yml.bak
+.molecule/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS
+.DS_Store

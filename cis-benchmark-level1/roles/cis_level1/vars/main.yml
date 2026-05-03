@@ -1,0 +1,29 @@
+---
+# Internal role constants
+_cis_sysctl_file: /etc/sysctl.d/99-cis-network.conf
+_cis_modprobe_file: /etc/modprobe.d/cis_disabled_fs.conf
+_cis_audit_rules_file: /etc/audit/rules.d/cis.rules
+
+_cis_sensitive_files:
+  - path: /etc/passwd
+    owner: root
+    group: root
+    mode: '0644'
+  - path: /etc/shadow
+    owner: root
+    group: shadow
+    mode: '0000'
+  - path: /etc/group
+    owner: root
+    group: root
+    mode: '0644'
+  - path: /etc/gshadow
+    owner: root
+    group: shadow
+    mode: '0000'
+
+_cis_backup_files:
+  - /etc/passwd-
+  - /etc/shadow-
+  - /etc/group-
+  - /etc/gshadow-

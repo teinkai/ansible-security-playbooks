@@ -1,0 +1,10 @@
+---
+# Production — conformité CIS maximale
+cis_disable_httpd: true
+cis_disable_avahi: true
+cis_shell_timeout: 900        # 15 minutes — CIS recommandation
+cis_password_max_days: 90
+cis_password_min_length: 14
+cis_lockout_attempts: 3       # Plus strict qu'en staging
+cis_lockout_unlock_time: 1800 # 30 minutes de verrouillage
+cis_audit_only: false

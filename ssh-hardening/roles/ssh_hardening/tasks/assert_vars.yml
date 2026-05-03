@@ -1,0 +1,18 @@
+---
+- name: Validate required SSH role variables
+  ansible.builtin.assert:
+    that:
+      - ssh_port is defined
+      - ssh_port | int > 0
+      - ssh_port | int < 65536
+      - ssh_permit_root_login is defined
+      - ssh_permit_root_login in ['no', 'yes', 'without-password', 'prohibit-password']
+      - ssh_password_authentication is defined
+      - ssh_max_auth_tries is defined
+      - ssh_max_auth_tries | int > 0
+      - ssh_client_alive_interval is defined
+    fail_msg: >-
+      SSH role variable validation failed.
+      Required: ssh_port (1-65535), ssh_permit_root_login, ssh_password_authentication,
+      ssh_max_auth_tries (>0), ssh_client_alive_interval. Check group_vars/all.yml.
+  tags: [always]

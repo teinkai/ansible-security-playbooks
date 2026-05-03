@@ -1,0 +1,16 @@
+---
+# Dev — ports de debug ouverts, log désactivé pour réduire le bruit
+firewall_log_denied: "off"
+firewall_allowed_ports:
+  - port: "8080/tcp"
+    zone: public
+    state: enabled
+  - port: "8443/tcp"
+    zone: public
+    state: enabled
+  - port: "9229/tcp"   # Node.js debug
+    zone: public
+    state: enabled
+  - port: "5005/tcp"   # Java remote debug
+    zone: public
+    state: enabled

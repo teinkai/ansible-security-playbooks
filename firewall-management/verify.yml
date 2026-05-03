@@ -1,0 +1,60 @@
+---
+# verify.yml — Vérification standalone post-déploiement Firewall
+# Aucune modification appliquée. Lance avec : ansible-playbook verify.yml
+- name: Firewall Management — Verification
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Collect service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert firewalld is running
+      ansible.builtin.assert:
+        that:
+          - "'firewalld.service' in ansible_facts.services"
+          - "ansible_facts.services['firewalld.service']['state'] == 'running'"
+          - "ansible_facts.services['firewalld.service']['status'] == 'enabled'"
+        success_msg: "OK — firewalld est actif et activé au démarrage."
+        fail_msg: "ÉCHEC — firewalld n'est pas en cours d'exécution."
+
+    - name: Get active default zone
+      ansible.builtin.command:
+        cmd: firewall-cmd --get-default-zone
+      changed_when: false
+      register: active_zone
+
+    - name: Assert default zone matches configuration
+      ansible.builtin.assert:
+        that:
+          - active_zone.stdout == firewall_default_zone
+        success_msg: "OK — Zone par défaut : {{ active_zone.stdout }}."
+        fail_msg: "ÉCHEC — Zone attendue : {{ firewall_default_zone }}, trouvée : {{ active_zone.stdout }}."
+
+    - name: Check open ports
+      ansible.builtin.command:
+        cmd: "firewall-cmd --zone={{ firewall_default_zone }} --list-ports"
+      changed_when: false
+      register: open_ports
+
+    - name: Assert expected ports are open
+      ansible.builtin.assert:
+        that:
+          - item.port in open_ports.stdout
+        success_msg: "OK — Port {{ item.port }} ouvert dans la zone {{ firewall_default_zone }}."
+        fail_msg: "ÉCHEC — Port {{ item.port }} manquant dans la zone {{ firewall_default_zone }}."
+      loop: "{{ firewall_allowed_ports + (firewall_allowed_ports_extra | default([])) }}"
+      loop_control:
+        label: "{{ item.port }}"
+      when: item.state == 'enabled'
+
+    - name: Display full firewall configuration
+      ansible.builtin.command:
+        cmd: firewall-cmd --list-all
+      changed_when: false
+      register: fw_config
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg: "{{ fw_config.stdout_lines }}"

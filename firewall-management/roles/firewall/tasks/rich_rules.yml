@@ -1,0 +1,13 @@
+---
+- name: Apply rich rules to firewall zones
+  ansible.posix.firewalld:
+    rich_rule: "{{ item.rule }}"
+    zone: "{{ item.zone }}"
+    permanent: true
+    state: "{{ item.state }}"
+    immediate: true
+  loop: "{{ firewall_rich_rules }}"
+  loop_control:
+    label: "{{ item.zone }} [{{ item.state }}]"
+  notify: reload firewalld
+  tags: [firewall, richrules]

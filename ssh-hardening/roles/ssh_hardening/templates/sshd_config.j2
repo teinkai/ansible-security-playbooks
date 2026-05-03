@@ -1,0 +1,55 @@
+# Managed by Ansible — do not edit manually
+# Role: ssh_hardening | Template: sshd_config.j2
+
+# ─── Network ──────────────────────────────────────────────────────────────────
+Port {{ ssh_port }}
+Protocol {{ ssh_protocol }}
+AddressFamily inet
+
+# ─── Host Keys (strong algorithms only) ───────────────────────────────────────
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# ─── Cryptography Hardening ───────────────────────────────────────────────────
+Ciphers {{ ssh_ciphers }}
+MACs {{ ssh_macs }}
+KexAlgorithms {{ ssh_kex_algorithms }}
+
+# ─── Authentication ───────────────────────────────────────────────────────────
+PermitRootLogin {{ ssh_permit_root_login }}
+PasswordAuthentication {{ ssh_password_authentication }}
+ChallengeResponseAuthentication {{ ssh_challenge_response }}
+PermitEmptyPasswords {{ ssh_permit_empty_passwords }}
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+
+# ─── Session Hardening ────────────────────────────────────────────────────────
+LoginGraceTime {{ ssh_login_grace_time }}
+MaxAuthTries {{ ssh_max_auth_tries }}
+MaxSessions 4
+ClientAliveInterval {{ ssh_client_alive_interval }}
+ClientAliveCountMax {{ ssh_client_alive_count_max }}
+
+# ─── Forwarding Restrictions ──────────────────────────────────────────────────
+X11Forwarding {{ ssh_x11_forwarding }}
+AllowAgentForwarding {{ ssh_allow_agent_forwarding }}
+AllowTcpForwarding {{ ssh_allow_tcp_forwarding }}
+
+# ─── User Restrictions ────────────────────────────────────────────────────────
+{% for user in ssh_allowed_users %}
+AllowUsers {{ user }}
+{% endfor %}
+
+# ─── Banner ───────────────────────────────────────────────────────────────────
+Banner {{ ssh_banner_path }}
+
+# ─── Logging ──────────────────────────────────────────────────────────────────
+SyslogFacility AUTHPRIV
+LogLevel {{ ssh_log_level }}
+
+# ─── Subsystems ───────────────────────────────────────────────────────────────
+Subsystem sftp /usr/libexec/openssh/sftp-server
+
+# ─── PAM ──────────────────────────────────────────────────────────────────────
+UsePAM yes

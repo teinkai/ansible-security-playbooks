@@ -1,0 +1,20 @@
+---
+- name: Validate required CIS role variables
+  ansible.builtin.assert:
+    that:
+      - cis_password_min_length is defined
+      - cis_password_min_length | int >= 12
+      - cis_password_max_days is defined
+      - cis_password_max_days | int <= 365
+      - cis_lockout_attempts is defined
+      - cis_lockout_attempts | int > 0
+      - cis_shell_timeout is defined
+      - cis_shell_timeout | int > 0
+      - cis_audit_backlog_limit is defined
+      - cis_audit_backlog_limit | int >= 8192
+    fail_msg: >-
+      CIS role variable validation failed.
+      Required: cis_password_min_length (>=12), cis_password_max_days (<=365),
+      cis_lockout_attempts (>0), cis_shell_timeout (>0), cis_audit_backlog_limit (>=8192).
+      Check group_vars/all.yml.
+  tags: [always]

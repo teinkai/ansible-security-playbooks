@@ -1,0 +1,74 @@
+---
+# CIS 1.1.1.x — Disable uncommon/unnecessary filesystem types
+- name: "CIS 1.1.1.x | Blacklist unused filesystem modules via modprobe"
+  ansible.builtin.copy:
+    dest: "{{ _cis_modprobe_file }}"
+    content: |
+      install cramfs /bin/true
+      install freevxfs /bin/true
+      install jffs2 /bin/true
+      install hfs /bin/true
+      install hfsplus /bin/true
+      install squashfs /bin/true
+      install udf /bin/true
+      install usb-storage /bin/true
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [cis, filesystem, modules]
+
+- name: "CIS 1.1.1.x | Remove loaded filesystem modules"
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: absent
+  loop:
+    - cramfs
+    - freevxfs
+    - jffs2
+    - hfs
+    - hfsplus
+    - udf
+  loop_control:
+    label: "{{ item }}"
+  ignore_errors: true
+  tags: [cis, filesystem, modules]
+
+# CIS 1.1.2 — /tmp mount options
+- name: "CIS 1.1.2 | Ensure /tmp is configured with nodev,nosuid,noexec"
+  ansible.posix.mount:
+    path: /tmp
+    opts: "defaults,nodev,nosuid,noexec"
+    state: present
+    fstype: tmpfs
+    src: tmpfs
+  tags: [cis, filesystem, tmp]
+
+# CIS 1.1.21 — Sticky bit on world-writable directories (idempotent)
+# find -perm -0002 : bit world-write présent (0777, 0775, etc.)
+# ! -perm -1000   : sticky bit ABSENT — cible uniquement ceux qui en ont besoin
+- name: "CIS 1.1.21 | Find world-writable directories without sticky bit"
+  ansible.builtin.command:
+    cmd: >
+      find / -xdev -mount -type d -perm -0002 ! -perm -1000
+      -not -path '/proc/*' -not -path '/sys/*' -not -path '/run/*'
+  register: world_writable_dirs
+  changed_when: world_writable_dirs.stdout_lines | length > 0
+  tags: [cis, filesystem, permissions]
+
+- name: "CIS 1.1.21 | Set sticky bit on world-writable directories"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "a+t"
+  loop: "{{ world_writable_dirs.stdout_lines }}"
+  loop_control:
+    label: "{{ item }}"
+  tags: [cis, filesystem, permissions]
+
+# CIS 1.1.22 — Disable automounting
+- name: "CIS 1.1.22 | Disable automounting (autofs)"
+  ansible.builtin.service:
+    name: autofs
+    state: stopped
+    enabled: false
+  ignore_errors: true
+  tags: [cis, filesystem, automount]

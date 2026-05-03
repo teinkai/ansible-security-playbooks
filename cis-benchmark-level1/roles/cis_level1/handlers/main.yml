@@ -1,0 +1,25 @@
+---
+- name: restart auditd
+  ansible.builtin.service:
+    name: auditd
+    state: restarted
+
+- name: reload auditd
+  ansible.builtin.service:
+    name: auditd
+    state: reloaded
+
+- name: update grub
+  ansible.builtin.command:
+    cmd: grub2-mkconfig -o /boot/grub2/grub.cfg
+  changed_when: true
+
+- name: restart rsyslog
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted
+
+- name: reboot system
+  ansible.builtin.reboot:
+    msg: "Reboot required after CIS GRUB/kernel configuration change"
+    reboot_timeout: 300
