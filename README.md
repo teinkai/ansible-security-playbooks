@@ -80,7 +80,7 @@ cd cis-benchmark-level1 && ansible-galaxy collection install -r requirements.yml
 
 ```bash
 # 1. Cloner le repo
-git clone https://github.com/noussairfennani/ansible-security-playbooks.git
+git clone https://github.com/teinkai/ansible-security-playbooks.git
 cd ansible-security-playbooks
 ```
 
@@ -448,5 +448,5 @@ ansible-playbook cis-benchmark-level1/verify.yml -l prod
 **Noussair Fennani**
 Security-oriented DevOps & System Administration
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-noussairfennani-blue?logo=linkedin)](https://linkedin.com/in/noussairfennani)
-[![GitHub](https://img.shields.io/badge/GitHub-noussairfennani-black?logo=github)](https://github.com/noussairfennani)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-noussair--fennani-blue?logo=linkedin)](https://linkedin.com/in/noussair-fennani)
+[![GitHub](https://img.shields.io/badge/GitHub-teinkai-black?logo=github)](https://github.com/teinkai)
